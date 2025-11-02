@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Transformateur de Nombres</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 { color: #333; }
+    input[type="number"] {
+      padding: 8px;
+      margin: 5px;
+      width: 120px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+    }
+    button:hover { background: #45a049; }
+    #resultats {
+      margin-top: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Transformateur de Nombres</h1>
+
+<!-- Mode manuel -->
+<div>
+  <h2>Mode Manuel</h2>
+  <input type="number" id="nombre" placeholder="Entre un nombre">
+  <button onclick="transformer('A')">Touche A (Addition)</button>
+  <button onclick="transformer('B')">Touche B (Multiplication)</button>
+</div>
+
+<!-- Mode automatique -->
+<div>
+  <h2>Mode Automatique</h2>
+  <input type="number" id="nbNombre" placeholder="Combien de nombres ?">
+  <input type="number" id="minNombre" placeholder="Nombre min">
+  <input type="number" id="maxNombre" placeholder="Nombre max">
+  <button onclick="autoGenerer('A')">Auto A</button>
+  <button onclick="autoGenerer('B')">Auto B</button>
+</div>
+
+<!-- Historique -->
+<div style="margin-top:20px;">
+  <button onclick="voirHistorique()">Voir l'historique</button>
+</div>
+
+<!-- Zone de résultats -->
+<div id="resultats"></div>
+
+<script>
+  // --- Mode manuel ---
+  function transformer(touche) {
+    const nombre = parseInt(document.getElementById("nombre").value);
+    if (!nombre && nombre !== 0) return alert("Entre un nombre !");
+
+    let etapes = [nombre];
+    let n = nombre;
+
+    while (n >= 10) {
+      let chiffres = n.toString().split("").map(Number);
+      if (touche === "A") n = chiffres.reduce((a, b) => a + b);
+      else n = chiffres.reduce((a, b) => a * b);
+      etapes.push(n);
+    }
+
+    document.getElementById("resultats").innerHTML =
+      `<b>${touche === "A" ? "Addition" : "Multiplication"} :</b><br>` +
+      etapes.join(" → ") + `<br><b>Résultat final :</b> ${n}`;
+
+    // --- Sauvegarder dans l'historique ---
+    let historique = JSON.parse(localStorage.getItem("historique")) || [];
+    historique.push({ nombre: nombre, touche: touche, etapes: etapes });
+    localStorage.setItem("historique", JSON.stringify(historique));
+  }
+
+  // --- Mode automatique ---
+  function autoGenerer(touche) {
+    const nb = parseInt(document.getElementById("nbNombre").value);
+    const min = parseInt(document.getElementById("minNombre").value);
+    const max = parseInt(document.getElementById("maxNombre").value);
+
+    if (!nb || !min || !max || min > max) return alert("Vérifie tes valeurs !");
+
+    let resultatHTML = "";
+    for (let i = 0; i < nb; i++) {
+      const nombre = Math.floor(Math.random() * (max - min + 1)) + min;
+      let etapes = [nombre];
+      let n = nombre;
+
+      while (n >= 10) {
+        let chiffres = n.toString().split("").map(Number);
+        if (touche === "A") n = chiffres.reduce((a, b) => a + b);
+        else n = chiffres.reduce((a, b) => a * b);
+        etapes.push(n);
+      }
+
+      // Sauvegarder chaque calcul dans l'historique
+      let historique = JSON.parse(localStorage.getItem("historique")) || [];
+      historique.push({ nombre: nombre, touche: touche, etapes: etapes });
+      localStorage.setItem("historique", JSON.stringify(historique));
+
+      resultatHTML += `<b>[${i+1}] Nombre :</b> ${nombre} → ${etapes.join(" → ")} (Résultat final : ${etapes[etapes.length-1]})<br>`;
+    }
+
+    document.getElementById("resultats").innerHTML = resultatHTML;
+  }
+
+  // --- Afficher l'historique ---
+  function voirHistorique() {
+    let historique = JSON.parse(localStorage.getItem("historique")) || [];
+    if(historique.length === 0) return alert("Aucun calcul pour l'instant !");
+
+    let html = "<h2>Historique des calculs</h2>";
+    historique.forEach((item, index) => {
+      html += `[${index+1}] Nombre : ${item.nombre}, Touche : ${item.touche}, Étapes : ${item.etapes.join(" → ")}<br>`;
+    });
+
+    document.getElementById("resultats").innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
